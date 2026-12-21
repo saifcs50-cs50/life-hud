@@ -8,45 +8,45 @@ app that runs entirely in your browser, with no server, no account and no networ
 
 Built with React, TypeScript, Vite, Tailwind CSS 4 and three.js. It's a personal project, shared as it is.
 
-Try it live: **https://saifcs50-cs50.github.io/life-hud/** (your data stays in your own browser).
+Try it live: **https://saifcs50-cs50.github.io/life-hud/** (your data stays in your own browser). The first screen offers
+made-up demo data, kept in a separate database so it never mixes with your own.
 
 ![Life H.U.D dashboard](screenshot.png)
 
 ## The dashboard
 
-Race Control compares today's productive hours with your best day and a rival over the last 7 days. The rival is
-plain arithmetic: the average of your past productive days times a fixed factor (x1.075, or x1.2 after a "black
-flag"). Grid Walk shows five red lights (better than yesterday, water, workout, morning routine, journal) that go
-out as you tick them off.
+The **Today** tab compares today's productive hours with your best day from the last 7 days and a rival. The rival is
+plain arithmetic: your average productive hours over those days times a fixed factor (x1.075, or x1.2 after three
+missed days). The tab also has four daily must-dos (workout, reading, journaling, eating clean), hours for study,
+YouTube, Instagram and web series, a split chart, and the Companion, a 3D shape that evolves at 1,500 and 5,000
+total XP.
 
-Below that are four non-negotiables (workout, reading, journaling, eating clean), a morning and evening skincare
-checklist, water glasses (8 is the goal), weight, a 1-5 skin rating, notes, and hours for study, YouTube, Instagram
-and web series, plus late-night work in minutes. The Companion is a 3D shape that evolves at 1,500 and 5,000 career
-XP. Tire Wear is a 3D tyre whose grip drops with study and late-night load, and each Pit Stop press restores 25%.
-There are also sticky notes (Brain Dump) and two charts, Today's Split and XP Trend.
+The **Body & habits** tab has five "morning lights" that switch off as you tick things, weight, a 1-5 skin rating,
+notes, skincare checklists, water (8 glasses is the goal), late-night work, an XP chart and sticky notes. Focus energy
+is a 3D tyre that wears with study and late-night hours; each break you record restores 25%.
 
 ## The other pages
 
 - Trackers: log your own activities, productive or unproductive, with hours. It also has a 30-day weight chart and a
   14-day hours chart.
-- Boss Fights: exams as bosses. Give a subject, a date and the hours needed, then log hours to drain its health bar.
-- Trophy Room: seven trophies unlock by themselves (first combo, 3-day streak, slipstream, 100 XP, companion stages 2
-  and 3, first boss defeated).
-- Qualifying: set weekly hour targets and tick them off. On Saturday and Sunday it shows next week.
+- Exams: give a subject, a date and the hours needed, then log hours to drain its health bar.
+- Trophies: seven unlock by themselves (first combo, 3-day streak, slipstream, 100 XP, companion stages 2 and 3,
+  first exam finished).
+- Weekly targets: set weekly hour targets and tick them off. On Saturday and Sunday it shows next week.
 - Reports: export or import everything as a JSON backup, copy a plain-text summary, or wipe all data.
 
-There are dark and light themes, an Eco Mode that swaps the 3D cards for flat ones, and two ambient sounds (garage
+There are dark and light themes, a Low power switch that swaps the 3D cards for flat ones, and two ambient sounds (garage
 hum, rain) synthesised with the Web Audio API, so the repo has no audio files.
 
 ## How XP works
 
-Each non-negotiable is 10 XP. A complete morning or evening skincare routine is 5 each, "better than yesterday" is 5,
-reaching 8 glasses is 5, and every study hour or productive tracker hour is 15 XP. Study hours count double while the
-DRS Zone button is on.
+Each daily must-do is 10 XP. A complete morning or evening skincare routine is 5 each, "better than yesterday" is 5,
+reaching 8 glasses is 5, and every study hour or productive tracker hour is 15 XP. Study hours count double while
+"Double study XP" is on.
 
-A combo is all four non-negotiables in one day. Each combo day in a row adds 5% to today's XP (up to 10 days), and
-three in a row switches on Slipstream (x1.5 XP). Three missed days in a row (days you logged without completing the
-combo) switch on Black Flag.
+A streak day is one with all four must-dos done. Each streak day in a row adds 5% to today's XP (up to 10 days), and
+three in a row turns on a hot streak (x1.5 XP). Three missed days in a row (days you logged without finishing all
+four) raise the rival.
 
 ## Run it
 
@@ -69,7 +69,7 @@ The live demo is the same build with GitHub Pages' sub-path: `npx vite build --b
 
 ## Your data
 
-Everything is stored in your browser's IndexedDB (database `life-hud`) and `localStorage` (theme and Eco Mode only).
+Everything is stored in your browser's IndexedDB (database `life-hud`) and `localStorage` (theme, Low power and two on/off flags for the intro and demo).
 Clearing site data deletes it and nothing syncs between browsers or devices, so use Reports > Export Backup now and
 then. Importing a backup replaces all current data.
 
@@ -78,14 +78,12 @@ The only outside request the page makes is for two fonts from Google Fonts (see 
 ## Known gaps
 
 - There are no automated tests.
-- It's laid out for a desktop window first. On a phone the sidebar becomes a bar above the content, and the ambient
-  sound control is hidden.
-- The habit lists (skincare steps, non-negotiables, the tracked apps) are hard-coded in the source and can't be
+- The habit lists (skincare steps, must-dos, the tracked apps) are hard-coded in the source and can't be
   changed in the app. The Trackers page covers extra activities.
-- The production bundle is one large JavaScript file (about 1.8 MB, 520 kB gzipped) because there is no code
-  splitting yet.
-- `npm audit` reports high-severity advisories in build-time tooling (nanoid, source-map-js, Vite's dev server).
-  They aren't in code that ships to the browser, and the lockfile hasn't been updated for them.
+- The first load is about 270 kB of gzipped JavaScript. The 3D code (about 230 kB more) and the other pages load
+  when needed.
+- `npm audit` (December 2026) reports advisories in build tooling and in runtime dependencies (`react-router`, and
+  `cross-spawn` through `@react-three/drei`). The lockfile hasn't been updated for them.
 
 ## Credits and licence
 

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { Flag, X } from "lucide-react";
@@ -22,6 +22,13 @@ export function CheckeredFlagButton() {
   const [line, setLine] = useState(RADIO_LINES[0]);
   const telemetry = useTelemetryEngine();
 
+  const openerRef = useRef<HTMLButtonElement>(null);
+
+  const close = () => {
+    setOpen(false);
+    openerRef.current?.focus();
+  };
+
   const openModal = () => {
     setLine(pickRadioLine());
     setOpen(true);
@@ -30,6 +37,7 @@ export function CheckeredFlagButton() {
   return (
     <>
       <button
+        ref={openerRef}
         type="button"
         onClick={openModal}
         className="flex shrink-0 items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.02] px-3 py-1.5 text-xs font-medium whitespace-nowrap text-ink-300 transition-colors hover:bg-white/[0.06]"
@@ -46,9 +54,17 @@ export function CheckeredFlagButton() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              onClick={() => setOpen(false)}
+              onClick={close}
+              onKeyDown={(e) => {
+                if (e.key === "Escape") close();
+                // Close is the only control, so Tab stays on it.
+                if (e.key === "Tab") e.preventDefault();
+              }}
             >
               <motion.div
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="end-day-title"
                 initial={{ opacity: 0, scale: 0.95, y: 12 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.95, y: 12 }}
@@ -59,7 +75,8 @@ export function CheckeredFlagButton() {
                 <div className="checkered-flag h-16 w-full opacity-90" />
                 <button
                   type="button"
-                  onClick={() => setOpen(false)}
+                  autoFocus
+                  onClick={close}
                   className="absolute top-3 right-3 rounded-full bg-black/40 p-1.5 text-ink-300 hover:bg-black/60"
                   aria-label="Close"
                 >
@@ -71,7 +88,7 @@ export function CheckeredFlagButton() {
                     <p className="font-tele text-[11px] tracking-[0.2em] text-ink-700">
                       TEAM RADIO
                     </p>
-                    <p className="mt-1 text-lg font-semibold text-ink-100">
+                    <p id="end-day-title" className="mt-1 text-lg font-semibold text-ink-100">
                       {line}
                     </p>
                   </div>
@@ -84,7 +101,7 @@ export function CheckeredFlagButton() {
                       </p>
                     </div>
                     <div>
-                      <p className="text-xs text-ink-500">Combo</p>
+                      <p className="text-xs text-ink-500">Streak</p>
                       <p className="font-tele text-lg text-streak-400">
                         {telemetry?.streak ?? 0}d
                       </p>
@@ -98,7 +115,7 @@ export function CheckeredFlagButton() {
                   </div>
 
                   <p className="text-sm text-ink-500">
-                    See you at tomorrow&rsquo;s grid walk. Rest well.
+                    See you tomorrow. Rest well.
                   </p>
                 </div>
               </motion.div>

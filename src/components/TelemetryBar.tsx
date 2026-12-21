@@ -17,7 +17,9 @@ export function TelemetryBar() {
     <header className="glass-panel flex flex-wrap items-center justify-between gap-x-6 gap-y-2 rounded-lg px-4 py-3 md:px-6 md:py-4">
       <p className="text-lg font-semibold text-ink-100">{formatted}</p>
 
-      <LiveClock />
+      <div className="hidden md:block">
+        <LiveClock />
+      </div>
 
       <div className="ml-auto flex items-center gap-4 lg:ml-0">
         <div className="flex items-center gap-2 font-tele text-xs tracking-wide whitespace-nowrap">
@@ -31,10 +33,10 @@ export function TelemetryBar() {
             )}
           />
           <span className="text-ink-500">
-            {status === "ready" && "TELEMETRY SYNCED"}
-            {status === "loading" && "SYNCING…"}
-            {status === "error" && "SYNC ERROR"}
-            {status === "idle" && "STANDBY"}
+            {status === "ready" && "SAVED ON THIS DEVICE"}
+            {status === "loading" && "LOADING…"}
+            {status === "error" && "CAN'T SAVE"}
+            {status === "idle" && "STARTING"}
           </span>
         </div>
         <CheckeredFlagButton />

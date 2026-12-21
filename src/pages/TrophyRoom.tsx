@@ -35,8 +35,8 @@ export function TrophyRoom() {
     return (
       <StubPage
         icon={TrophyIcon}
-        title="Trophy Room"
-        phase="No trophies yet."
+        title="Trophies"
+        phase="No trophies yet. They unlock as you log days."
       />
     );
   }

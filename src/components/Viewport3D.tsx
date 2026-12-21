@@ -1,6 +1,9 @@
-import type { ReactNode } from "react";
-import { View } from "@react-three/drei";
+import { lazy, Suspense, type ReactNode } from "react";
 import { useUiStore } from "../store/uiStore";
+import { hasWebGL } from "../lib/webgl";
+import { ErrorBoundary } from "./ErrorBoundary";
+
+const SceneView = lazy(() => import("../three/SceneView"));
 
 interface Viewport3DProps {
   children: ReactNode;
@@ -17,10 +20,15 @@ interface Viewport3DProps {
  */
 export function Viewport3D({ children, fallback, className }: Viewport3DProps) {
   const ecoMode = useUiStore((s) => s.ecoMode);
+  const flat = <div className={className}>{fallback}</div>;
 
-  if (ecoMode) {
-    return <div className={className}>{fallback}</div>;
-  }
+  if (ecoMode || !hasWebGL) return flat;
 
-  return <View className={className}>{children}</View>;
+  return (
+    <ErrorBoundary fallback={flat}>
+      <Suspense fallback={flat}>
+        <SceneView className={className}>{children}</SceneView>
+      </Suspense>
+    </ErrorBoundary>
+  );
 }

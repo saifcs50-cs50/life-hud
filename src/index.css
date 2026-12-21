@@ -16,7 +16,7 @@
   --color-ink-100: #eef1f8;
   --color-ink-300: #c2c8da;
   --color-ink-500: #8b93aa;
-  --color-ink-700: #545c72;
+  --color-ink-700: #7d869f;
 
   /* telemetry cyan - primary accent */
   --color-telemetry-200: #bdf6ff;
@@ -68,30 +68,31 @@
 
   --color-ink-100: #12151d;
   --color-ink-300: #363c4c;
-  --color-ink-500: #5b6478;
-  --color-ink-700: #949cb0;
+  --color-ink-500: #525b6e;
+  --color-ink-700: #626b80;
 
   --color-telemetry-200: #0a6a80;
-  --color-telemetry-300: #0c7f99;
+  --color-telemetry-300: #096277;
   --color-telemetry-400: #0891b2;
   --color-telemetry-500: #0ea5c7;
   --color-telemetry-600: #0b7a94;
 
   --color-throttle-200: #9f1239;
-  --color-throttle-300: #be123c;
   --color-throttle-400: #e11d48;
   --color-throttle-500: #dc2626;
   --color-throttle-600: #b91c1c;
 
   --color-amber-200: #7c2d12;
   --color-amber-300: #92400e;
+  --color-throttle-300: #b91c1c;
+
   --color-amber-400: #b45309;
   --color-amber-500: #d97706;
   --color-amber-600: #92400e;
 
   --color-streak-200: #065f46;
   --color-streak-300: #066b4f;
-  --color-streak-400: #0d9488;
+  --color-streak-400: #0f766e;
   --color-streak-500: #059669;
   --color-streak-600: #047857;
 }
@@ -298,7 +299,8 @@
   }
 
   .solid-panel {
-    background-color: rgb(255 255 255 / 0.85);
+    /* The WebGL canvas sits behind the cards, so a near-opaque fill would wash the 3D out. */
+    background-color: rgb(15 23 42 / 0.025);
     border-color: rgb(15 23 42 / 0.08);
     box-shadow: 0 1px 2px rgb(15 23 42 / 0.05);
   }
@@ -356,4 +358,17 @@
   .hover\:bg-white\/\[0\.06\]:hover {
     background-color: rgb(15 23 42 / 0.08);
   }
+}
+
+/* Horizontal nav row on phones: soft fade on the right edge hints it scrolls. */
+@utility scroll-fade {
+  mask-image: linear-gradient(to right, black calc(100% - 28px), transparent);
+  -webkit-mask-image: linear-gradient(to right, black calc(100% - 28px), transparent);
+  scrollbar-width: none;
+}
+
+/* One visible keyboard ring everywhere. Unlayered, so it beats `outline-none` utilities. */
+:where(a, button, input, textarea, select, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-telemetry-400);
+  outline-offset: 2px;
 }

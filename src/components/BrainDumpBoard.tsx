@@ -50,7 +50,8 @@ export function BrainDumpBoard() {
             if (e.key === "Enter") addNote();
           }}
           placeholder="Drop a thought…"
-          className="flex-1 rounded-xl border border-white/5 bg-white/[0.02] px-4 py-2.5 text-sm text-ink-100 outline-none focus:border-telemetry-500/50"
+          aria-label="New note"
+          className="min-w-0 flex-1 rounded-xl border border-white/5 bg-white/[0.02] px-4 py-2.5 text-sm text-ink-100 outline-none focus:border-telemetry-500/50"
         />
         <button
           type="button"
@@ -75,12 +76,12 @@ export function BrainDumpBoard() {
               <button
                 type="button"
                 onClick={() => note.id !== undefined && removeNote(note.id)}
-                className="absolute top-1.5 right-1.5 rounded-md p-1 opacity-0 transition-opacity group-hover:opacity-100 hover:bg-white/10"
+                className="absolute top-1.5 right-1.5 rounded-md p-1 transition-opacity hover:bg-white/10 focus-visible:opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100"
                 aria-label="Delete note"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
-              <p className="pr-4 leading-snug">{note.text}</p>
+              <p className="pr-6 leading-snug break-words">{note.text}</p>
             </div>
           ))}
         </div>

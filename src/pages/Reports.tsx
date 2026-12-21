@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { GlassCard } from "../components/GlassCard";
 import db from "../lib/db";
+import { formatDay } from "../lib/history";
 import { useTelemetryEngine } from "../lib/useTelemetryEngine";
 import {
   downloadJSON,
@@ -60,9 +61,14 @@ export function Reports() {
 
   const confirmImport = async () => {
     if (!pendingBundle) return;
-    await importAllData(pendingBundle);
+    try {
+      await importAllData(pendingBundle);
+      setImportDone(true);
+    } catch {
+      // The import runs in one transaction, so a bad row leaves existing data as it was.
+      setImportError("That backup has damaged entries. Nothing was changed.");
+    }
     setPendingBundle(null);
-    setImportDone(true);
   };
 
   const confirmReset = async () => {
@@ -75,15 +81,15 @@ export function Reports() {
         "LIFE H.U.D SUMMARY",
         `Generated: ${new Date().toLocaleString()}`,
         "",
-        `Mascot Stage: ${telemetry.mascot.stage.name} (${telemetry.totalXP} career XP)`,
-        `Combo Streak: ${telemetry.streak} day(s), ×${telemetry.multiplier.toFixed(2)} multiplier`,
+        `Companion stage: ${telemetry.mascot.stage.name} (${telemetry.totalXP} career XP)`,
+        `Streak: ${telemetry.streak} day(s), ×${telemetry.multiplier.toFixed(2)} multiplier`,
         `Today: ${telemetry.todayHours.toFixed(1)}h productive, ${telemetry.todayXP} XP earned`,
-        `Past Self Best (7d): ${telemetry.pastBest.toFixed(1)}h`,
-        `Rival Target: ${telemetry.rival.toFixed(1)}h`,
-        telemetry.slipstream ? "Slipstream: ACTIVE (1.5x XP)" : undefined,
-        telemetry.blackFlag ? "Black Flag: ACTIVE (rival boosted)" : undefined,
+        `Best day (last 7): ${telemetry.pastBest.toFixed(1)}h`,
+        `Rival target: ${telemetry.rival.toFixed(1)}h`,
+        telemetry.slipstream ? "Hot streak: on (1.5x XP)" : undefined,
+        telemetry.blackFlag ? "3 missed days: rival raised" : undefined,
         telemetry.fastestLap
-          ? `Fastest Lap this week: ${telemetry.fastestLap.date} (${telemetry.fastestLap.ratio.toFixed(1)}:1)`
+          ? `Most focused day this week: ${formatDay(telemetry.fastestLap.date)}, ${telemetry.fastestLap.productive.toFixed(1)}h productive, ${telemetry.fastestLap.unproductive.toFixed(1)}h unproductive`
           : undefined,
         `Trophies Unlocked: ${trophyCount}`,
       ]
@@ -139,7 +145,7 @@ export function Reports() {
         </div>
 
         {importError && (
-          <div className="flex items-center gap-2 rounded-xl border border-throttle-500/30 bg-throttle-500/10 px-4 py-2.5 text-xs text-throttle-300">
+          <div role="alert" className="flex items-center gap-2 rounded-xl border border-throttle-500/30 bg-throttle-500/10 px-4 py-2.5 text-xs text-throttle-300">
             <AlertTriangle className="h-4 w-4 shrink-0" />
             {importError}
           </div>
@@ -205,7 +211,7 @@ export function Reports() {
         </div>
 
         <pre className="font-tele max-h-80 overflow-auto rounded-xl border border-white/5 bg-white/[0.02] p-4 text-xs whitespace-pre-wrap text-ink-300">
-          {summaryText || "SPOOLING…"}
+          {summaryText || "Loading…"}
         </pre>
 
         {copyError && (
@@ -222,8 +228,8 @@ export function Reports() {
             Danger Zone
           </h2>
           <p className="mt-1 text-xs text-ink-500">
-            Wipes every daily log, tracker, boss fight, trophy, and
-            qualifying target: a full factory reset. Grab an Export Backup
+            Wipes every daily log, tracker, exam, trophy, and
+            weekly target: a full factory reset. Grab an Export Backup
             above first if you want to keep anything.
           </p>
         </div>
@@ -238,9 +244,17 @@ export function Reports() {
             Reset All Data
           </button>
         ) : (
-          <div className="flex flex-col gap-3 rounded-xl border border-throttle-500/30 bg-throttle-500/10 p-4">
-            <p className="text-xs text-throttle-200">
-              This cannot be undone. Every log, tracker, boss fight, trophy,
+          <div
+            role="alertdialog"
+            aria-label="Confirm reset"
+            aria-describedby="reset-warning"
+            onKeyDown={(e) => {
+              if (e.key === "Escape") setConfirmingReset(false);
+            }}
+            className="flex flex-col gap-3 rounded-xl border border-throttle-500/30 bg-throttle-500/10 p-4"
+          >
+            <p id="reset-warning" className="text-xs text-throttle-200">
+              This cannot be undone. Every log, tracker, exam, trophy,
               and target will be permanently deleted and the app will
               restart at zero.
             </p>
@@ -254,6 +268,7 @@ export function Reports() {
               </button>
               <button
                 type="button"
+                autoFocus
                 onClick={() => setConfirmingReset(false)}
                 className="rounded-lg border border-white/10 bg-white/[0.02] px-3 py-1.5 text-xs font-medium text-ink-500 hover:bg-white/[0.06]"
               >

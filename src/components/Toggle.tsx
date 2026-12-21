@@ -13,9 +13,9 @@ export function Toggle({ label, checked, onChange }: ToggleProps) {
       role="switch"
       aria-checked={checked}
       onClick={() => onChange(!checked)}
-      className="flex w-full items-center justify-between rounded-xl border border-white/5 bg-white/[0.02] px-4 py-3 text-left transition-colors hover:bg-white/[0.04]"
+      className="flex w-full items-center justify-between gap-3 rounded-xl border border-white/5 bg-white/[0.02] px-4 py-3 text-left transition-colors hover:bg-white/[0.04]"
     >
-      <span className="text-sm font-medium text-ink-300">{label}</span>
+      <span className="min-w-0 text-sm font-medium break-words text-ink-300">{label}</span>
       <span
         className={clsx(
           "relative h-6 w-11 shrink-0 rounded-full transition-colors",

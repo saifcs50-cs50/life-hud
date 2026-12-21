@@ -55,10 +55,10 @@ export function Qualifying() {
           <Flag className="h-5 w-5 text-ink-500" />
           <div>
             <h2 className="text-lg font-semibold text-ink-100">
-              Qualifying · week of {weekLabel}
+              Weekly targets: week of {weekLabel}
             </h2>
             <p className="text-sm text-ink-500">
-              Set your grid for the week ahead.
+              Set goals for the week ahead.
             </p>
           </div>
         </div>
@@ -105,7 +105,7 @@ export function Qualifying() {
         <div className="flex flex-col gap-3">
           {targets.map((t) => (
             <GlassCard key={t.id} className="flex items-center gap-3 p-4">
-              <div className="flex-1">
+              <div className="min-w-0 flex-1">
                 <Toggle
                   label={`${t.label} · ${t.targetHours}h`}
                   checked={t.achieved}
@@ -117,8 +117,8 @@ export function Qualifying() {
               <button
                 type="button"
                 onClick={() => t.id !== undefined && removeTarget(t.id)}
-                className="rounded-md p-1.5 text-ink-700 hover:bg-white/5 hover:text-throttle-400"
-                aria-label="Delete target"
+                className="rounded-md p-2.5 text-ink-700 hover:bg-white/5 hover:text-throttle-400"
+                aria-label={`Delete target: ${t.label}`}
               >
                 <Trash2 className="h-3.5 w-3.5" />
               </button>

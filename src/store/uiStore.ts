@@ -14,6 +14,9 @@ interface UiState {
   ecoMode: boolean;
   toggleEcoMode: () => void;
 
+  introDismissed: boolean;
+  setIntroDismissed: (dismissed: boolean) => void;
+
   theme: Theme;
   toggleTheme: () => void;
 
@@ -29,6 +32,9 @@ export const useUiStore = create<UiState>()(
     (set, get) => ({
       ecoMode: false,
       toggleEcoMode: () => set((s) => ({ ecoMode: !s.ecoMode })),
+
+      introDismissed: false,
+      setIntroDismissed: (dismissed) => set({ introDismissed: dismissed }),
 
       theme: "dark",
       toggleTheme: () =>
@@ -54,8 +60,12 @@ export const useUiStore = create<UiState>()(
       name: "life-hud-ui",
       // Audio never auto-resumes on load (browsers block autoplay + we don't
       // want stale UI implying sound is playing when it isn't), so only
-      // persist Eco Mode and theme across sessions.
-      partialize: (state) => ({ ecoMode: state.ecoMode, theme: state.theme }),
+      // persist Eco Mode, theme and the intro flag across sessions.
+      partialize: (state) => ({
+        ecoMode: state.ecoMode,
+        theme: state.theme,
+        introDismissed: state.introDismissed,
+      }),
     },
   ),
 );

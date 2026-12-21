@@ -3,6 +3,15 @@ import db, { shiftDateKey, todayKey } from "./db";
 import { computeDayXP } from "./gamification";
 import type { DailyLog } from "./types";
 
+/** "Sat 19 Dec" from a YYYY-MM-DD key. */
+export function formatDay(date: string): string {
+  return new Date(`${date}T00:00:00`).toLocaleDateString("en-GB", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+  });
+}
+
 /** Daily logs for the trailing `days` window, oldest first. */
 export function useRecentLogs(days: number): DailyLog[] | undefined {
   return useLiveQuery(async () => {

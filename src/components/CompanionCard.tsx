@@ -1,9 +1,11 @@
+import { lazy } from "react";
 import { GlassCard } from "./GlassCard";
 import { Viewport3D } from "./Viewport3D";
-import { Mascot3D } from "../three/Mascot3D";
 import { MascotFallback } from "./MascotFallback";
 import { useTelemetryEngine } from "../lib/useTelemetryEngine";
 import { useMascotStageColor } from "../three/theme3d";
+
+const Mascot3D = lazy(() => import("../three/Mascot3D").then((m) => ({ default: m.Mascot3D })));
 
 export function CompanionCard() {
   const telemetry = useTelemetryEngine();
@@ -16,7 +18,7 @@ export function CompanionCard() {
         blur={false}
         className="flex min-h-[240px] items-center justify-center p-6"
       >
-        <p className="font-tele text-xs text-ink-700">SPOOLING…</p>
+        <p className="font-tele text-xs text-ink-700">Loading…</p>
       </GlassCard>
     );
   }

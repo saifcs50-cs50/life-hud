@@ -96,7 +96,7 @@ export function useTrophyAutoUnlock() {
       if (already) return;
       await db.trophies.add({
         title: "Boss Slain",
-        description: "Defeated your first Boss Fight: exam prep goal fully logged.",
+        description: "Logged every target hour for your first exam.",
         icon: "swords",
         unlockedAt: Date.now(),
       });

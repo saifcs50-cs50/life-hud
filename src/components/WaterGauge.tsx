@@ -1,7 +1,11 @@
+import { lazy } from "react";
 import { Minus, Plus } from "lucide-react";
 import { Viewport3D } from "./Viewport3D";
 import { WaterFillBar } from "./WaterFillBar";
-import { WaterCylinder3D } from "../three/WaterCylinder3D";
+
+const WaterCylinder3D = lazy(() =>
+  import("../three/WaterCylinder3D").then((m) => ({ default: m.WaterCylinder3D })),
+);
 
 interface WaterGaugeProps {
   glasses: number;
@@ -30,14 +34,16 @@ export function WaterGauge({ glasses, goal = 8, onChange }: WaterGaugeProps) {
           <button
             type="button"
             onClick={() => onChange(Math.max(0, glasses - 1))}
-            className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-white/[0.02] text-ink-300 hover:bg-white/[0.06]"
+            aria-label="Remove a glass"
+            className="flex h-11 w-11 items-center justify-center rounded-lg border border-white/10 bg-white/[0.02] text-ink-300 hover:bg-white/[0.06]"
           >
             <Minus className="h-4 w-4" />
           </button>
           <button
             type="button"
             onClick={() => onChange(glasses + 1)}
-            className="flex h-8 w-8 items-center justify-center rounded-lg border border-telemetry-400/30 bg-telemetry-500/10 text-telemetry-300 hover:bg-telemetry-500/20"
+            aria-label="Add a glass"
+            className="flex h-11 w-11 items-center justify-center rounded-lg border border-telemetry-400/30 bg-telemetry-500/10 text-telemetry-300 hover:bg-telemetry-500/20"
           >
             <Plus className="h-4 w-4" />
           </button>

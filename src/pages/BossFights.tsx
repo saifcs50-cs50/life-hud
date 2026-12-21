@@ -43,7 +43,7 @@ function BossCard({ fight }: { fight: BossFight }) {
   return (
     <GlassCard className="flex flex-col gap-3 p-6">
       <div className="flex items-start justify-between gap-2">
-        <div>
+        <div className="min-w-0 break-words">
           <h3 className="text-base font-semibold text-ink-100">
             {fight.subject}
           </h3>
@@ -62,8 +62,8 @@ function BossCard({ fight }: { fight: BossFight }) {
           <button
             type="button"
             onClick={remove}
-            className="rounded-md p-1.5 text-ink-700 hover:bg-white/5 hover:text-throttle-400"
-            aria-label="Delete boss fight"
+            className="rounded-md p-2.5 text-ink-700 hover:bg-white/5 hover:text-throttle-400"
+            aria-label={`Delete exam: ${fight.subject}`}
           >
             <Trash2 className="h-3.5 w-3.5" />
           </button>
@@ -145,7 +145,7 @@ export function BossFights() {
         <div className="mb-4 flex items-center gap-2">
           <Swords className="h-5 w-5 text-ink-500" />
           <h2 className="text-lg font-semibold text-ink-100">
-            New Boss Fight
+            New exam
           </h2>
         </div>
         <div className="grid grid-cols-1 gap-3 md:grid-cols-[2fr_1fr_1fr_auto]">
@@ -193,7 +193,7 @@ export function BossFights() {
       {sorted.length === 0 ? (
         <GlassCard className="flex min-h-[30vh] flex-col items-center justify-center gap-3 p-6 text-center">
           <Swords className="h-8 w-8 text-ink-700" strokeWidth={1.5} />
-          <p className="text-sm text-ink-500">No exams yet. Add one above.</p>
+          <p className="text-sm text-ink-500">No exams yet. Add your first one above.</p>
         </GlassCard>
       ) : (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">

@@ -26,11 +26,12 @@ export function AudioControl() {
             key={key}
             type="button"
             onClick={() => setAmbientTrack(key)}
+            aria-pressed={ambientTrack === key}
             className={clsx(
               "flex flex-1 flex-col items-center gap-1 rounded-lg border px-2 py-1.5 text-[10px] font-medium transition-colors",
               ambientTrack === key
                 ? "border-telemetry-400/40 bg-telemetry-500/10 text-telemetry-300"
-                : "border-white/5 bg-white/[0.02] text-ink-700 hover:bg-white/[0.05]",
+                : "border-white/5 bg-white/[0.02] text-ink-500 hover:bg-white/[0.05]",
             )}
           >
             <Icon className="h-3.5 w-3.5" />
@@ -41,6 +42,7 @@ export function AudioControl() {
       {ambientTrack !== "off" && (
         <input
           type="range"
+          aria-label="Ambient volume"
           min={0}
           max={0.6}
           step={0.02}

@@ -9,7 +9,19 @@ import type {
   Trophy,
 } from "./types";
 
-const db = new Dexie("life-hud") as Dexie & {
+/**
+ * Demo mode keeps sample data in its own database so it can never mix with
+ * the person's real logs. The flag lives in localStorage and is read once at
+ * load, so switching modes reloads the page.
+ */
+export const DEMO_FLAG_KEY = "life-hud-demo";
+const demoAtLoad =
+  typeof localStorage !== "undefined" &&
+  localStorage.getItem(DEMO_FLAG_KEY) === "1";
+/** Fixed at load, so another tab switching modes can't relabel this tab's data. */
+export const isDemoMode = (): boolean => demoAtLoad;
+
+const db = new Dexie(demoAtLoad ? "life-hud-demo" : "life-hud") as Dexie & {
   dailyLogs: EntityTable<DailyLog, "date">;
   customTrackers: EntityTable<CustomTrackerEntry, "id">;
   bossFights: EntityTable<BossFight, "id">;

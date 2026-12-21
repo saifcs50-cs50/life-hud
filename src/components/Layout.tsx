@@ -1,20 +1,27 @@
-import { useEffect, useRef } from "react";
+import { lazy, Suspense, useEffect, useRef } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { Sidebar } from "./Sidebar";
 import { TelemetryBar } from "./TelemetryBar";
-import { Scene3DRoot } from "../three/Scene3DRoot";
+import { ErrorBoundary } from "./ErrorBoundary";
+import { hasWebGL } from "../lib/webgl";
 import { AtmosphereBackground } from "./AtmosphereBackground";
 import { useDailyLogStore } from "../store/dailyLogStore";
 import { useTrophyAutoUnlock } from "../lib/useTrophyAutoUnlock";
 import { useUiStore } from "../store/uiStore";
-import { todayKey } from "../lib/db";
+import { isDemoMode, todayKey } from "../lib/db";
+import { DemoBanner } from "./DemoBanner";
+
+const Scene3DRoot = lazy(() =>
+  import("../three/Scene3DRoot").then((m) => ({ default: m.Scene3DRoot })),
+);
 
 const DAY_ROLLOVER_CHECK_MS = 30_000;
 
 export function Layout() {
   const hydrate = useDailyLogStore((s) => s.hydrate);
   const theme = useUiStore((s) => s.theme);
+  const ecoMode = useUiStore((s) => s.ecoMode);
   const rootRef = useRef<HTMLDivElement>(null);
   const location = useLocation();
 
@@ -43,11 +50,18 @@ export function Layout() {
   return (
     <div ref={rootRef} className="relative min-h-screen bg-carbon-950">
       <AtmosphereBackground />
-      <Scene3DRoot eventSource={rootRef} />
-      <div className="relative z-10 flex min-h-screen flex-col gap-4 p-4 md:flex-row">
+      {!ecoMode && hasWebGL && (
+        <ErrorBoundary fallback={null}>
+          <Suspense fallback={null}>
+            <Scene3DRoot eventSource={rootRef} />
+          </Suspense>
+        </ErrorBoundary>
+      )}
+      <div className="relative z-10 flex min-h-screen flex-col gap-3 p-3 md:flex-row md:gap-4 md:p-4">
         <Sidebar />
         <div className="flex min-w-0 flex-1 flex-col gap-4">
           <TelemetryBar />
+          {isDemoMode() && <DemoBanner />}
           <main className="flex-1 overflow-y-auto pb-4">
             <AnimatePresence mode="wait">
               <motion.div
@@ -57,7 +71,9 @@ export function Layout() {
                 exit={{ opacity: 0, y: -8 }}
                 transition={{ duration: 0.22, ease: "easeOut" }}
               >
-                <Outlet />
+                <Suspense fallback={<p className="p-6 text-sm text-ink-500">Loading…</p>}>
+                  <Outlet />
+                </Suspense>
               </motion.div>
             </AnimatePresence>
           </main>

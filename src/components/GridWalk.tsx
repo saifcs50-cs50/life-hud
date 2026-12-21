@@ -27,14 +27,17 @@ export function GridWalk() {
   return (
     <GlassCard className="flex items-center justify-between gap-4 p-6">
       <div>
-        <h2 className="text-lg font-semibold text-ink-100">Grid Walk</h2>
-        <p className="font-tele text-xs text-ink-700">
+        <h2 className="text-lg font-semibold text-ink-100">Morning lights</h2>
+        <p className="font-tele text-xs text-ink-300">
           {allClear
-            ? "Lights out. Go racing."
-            : `${litCount} light${litCount === 1 ? "" : "s"} remaining`}
+            ? "All clear. Go."
+            : `${litCount} left to switch off`}
+        </p>
+        <p className="mt-1 text-sm text-ink-500">
+          Better than yesterday, water, workout, morning skincare, journal.
         </p>
       </div>
-      <div className="flex gap-2.5">
+      <div className="flex gap-2.5" aria-hidden>
         {checks.map((done, i) => (
           <span
             key={i}

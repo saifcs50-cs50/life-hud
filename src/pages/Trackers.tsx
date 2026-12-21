@@ -85,6 +85,7 @@ export function Trackers() {
               <button
                 type="button"
                 onClick={() => setTag("productive")}
+                aria-pressed={tag === "productive"}
                 className={clsx(
                   "flex-1 rounded-xl border px-3 py-2.5 text-xs font-medium transition-colors",
                   tag === "productive"
@@ -97,6 +98,7 @@ export function Trackers() {
               <button
                 type="button"
                 onClick={() => setTag("unproductive")}
+                aria-pressed={tag === "unproductive"}
                 className={clsx(
                   "flex-1 rounded-xl border px-3 py-2.5 text-xs font-medium transition-colors",
                   tag === "unproductive"
@@ -116,7 +118,8 @@ export function Trackers() {
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             placeholder="Notes (optional)"
-            className="flex-1 rounded-xl border border-white/5 bg-white/[0.02] px-4 py-2.5 text-sm text-ink-100 outline-none focus:border-telemetry-500/50"
+            aria-label="Notes"
+            className="min-w-0 flex-1 rounded-xl border border-white/5 bg-white/[0.02] px-4 py-2.5 text-sm text-ink-100 outline-none focus:border-telemetry-500/50"
           />
           <button
             type="button"
@@ -136,7 +139,7 @@ export function Trackers() {
                 key={entry.id}
                 className="flex items-center justify-between rounded-xl border border-white/5 bg-white/[0.02] px-4 py-3"
               >
-                <div className="flex items-center gap-3">
+                <div className="flex min-w-0 items-center gap-3">
                   <span
                     className={clsx(
                       "h-2 w-2 shrink-0 rounded-full",
@@ -145,7 +148,7 @@ export function Trackers() {
                         : "bg-throttle-500",
                     )}
                   />
-                  <div>
+                  <div className="min-w-0 break-words">
                     <p className="text-sm font-medium text-ink-100">
                       {entry.label}
                     </p>
@@ -163,8 +166,8 @@ export function Trackers() {
                     onClick={() =>
                       entry.id !== undefined && removeEntry(entry.id)
                     }
-                    className="rounded-md p-1.5 text-ink-700 hover:bg-white/5 hover:text-throttle-400"
-                    aria-label="Delete entry"
+                    className="rounded-md p-2.5 text-ink-700 hover:bg-white/5 hover:text-throttle-400"
+                    aria-label={`Delete ${entry.label}`}
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>

@@ -67,7 +67,10 @@ export function HoursBreakdownChart() {
                 }}
                 labelStyle={{ color: theme.tooltipLabel }}
               />
-              <Legend wrapperStyle={{ fontSize: 11, color: theme.axis }} />
+              <Legend
+                wrapperStyle={{ fontSize: 11 }}
+                formatter={(value) => <span style={{ color: theme.axis }}>{value}</span>}
+              />
               {series.map((s) => (
                 <Area
                   key={s.key}

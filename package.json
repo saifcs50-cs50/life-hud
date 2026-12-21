@@ -1,7 +1,9 @@
 {
-  "name": "life-h-u-d",
+  "name": "life-hud",
   "private": true,
-  "version": "0.0.0",
+  "version": "0.1.0",
+  "description": "Personal day log in the browser: habits, study hours and weekly targets turned into XP, streaks and trophies.",
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "dev": "vite",

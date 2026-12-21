@@ -198,6 +198,8 @@ export function rivalTarget(
 export interface FastestLap {
   date: string;
   ratio: number;
+  productive: number;
+  unproductive: number;
 }
 
 export function fastestLapDay(
@@ -210,7 +212,7 @@ export function fastestLapDay(
     if (prod <= 0) continue;
     const unprod = totalUnproductiveHours(log, trackers);
     const ratio = prod / Math.max(unprod, 0.1);
-    if (!best || ratio > best.ratio) best = { date: log.date, ratio };
+    if (!best || ratio > best.ratio) best = { date: log.date, ratio, productive: prod, unproductive: unprod };
   }
   return best;
 }

@@ -17,7 +17,7 @@ export interface ChartTheme {
 
 const DARK: ChartTheme = {
   grid: "rgba(255,255,255,0.06)",
-  axis: "#545c72",
+  axis: "#7d869f",
   tooltipBg: "#10141c",
   tooltipBorder: "rgba(255,255,255,0.08)",
   tooltipLabel: "#c2c8da",
@@ -32,7 +32,7 @@ const DARK: ChartTheme = {
 
 const LIGHT: ChartTheme = {
   grid: "rgba(15,23,42,0.08)",
-  axis: "#5b6478",
+  axis: "#525b6e",
   tooltipBg: "#ffffff",
   tooltipBorder: "rgba(15,23,42,0.1)",
   tooltipLabel: "#363c4c",
