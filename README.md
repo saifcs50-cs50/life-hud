@@ -1,5 +1,7 @@
 # Life H.U.D
 
+[![build](https://github.com/saifcs50-cs50/life-hud/actions/workflows/ci.yml/badge.svg)](https://github.com/saifcs50-cs50/life-hud/actions/workflows/ci.yml)
+
 A personal life dashboard styled like a motor-racing pit wall. You log your day (habits, study hours, weight, water,
 notes) and the app turns it into XP, streaks, a 3D companion, trophies and weekly targets. It is a single-page web
 app that runs entirely in your browser, with no server, no account and no network calls for your data.
