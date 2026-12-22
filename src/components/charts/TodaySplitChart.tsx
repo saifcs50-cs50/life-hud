@@ -40,7 +40,7 @@ export function TodaySplitChart() {
         Today&rsquo;s Split
       </h2>
       {slices.length > 0 ? (
-        <div className="flex items-center gap-5">
+        <div className="flex flex-wrap items-center gap-5">
           <div className="h-44 w-44 shrink-0">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
@@ -69,7 +69,7 @@ export function TodaySplitChart() {
               </PieChart>
             </ResponsiveContainer>
           </div>
-          <div className="flex flex-1 flex-col gap-1.5">
+          <div className="flex min-w-40 flex-1 flex-col gap-1.5">
             {slices.map((d) => (
               <div key={d.name} className="flex items-center gap-2 text-xs">
                 <span

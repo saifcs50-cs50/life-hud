@@ -8,7 +8,6 @@ import {
 } from "../lib/audioEngine";
 
 type AmbientSelection = AmbientTrack | "off";
-export type Theme = "dark" | "light";
 
 interface UiState {
   ecoMode: boolean;
@@ -16,9 +15,6 @@ interface UiState {
 
   introDismissed: boolean;
   setIntroDismissed: (dismissed: boolean) => void;
-
-  theme: Theme;
-  toggleTheme: () => void;
 
   ambientTrack: AmbientSelection;
   setAmbientTrack: (track: AmbientSelection) => void;
@@ -35,10 +31,6 @@ export const useUiStore = create<UiState>()(
 
       introDismissed: false,
       setIntroDismissed: (dismissed) => set({ introDismissed: dismissed }),
-
-      theme: "dark",
-      toggleTheme: () =>
-        set((s) => ({ theme: s.theme === "dark" ? "light" : "dark" })),
 
       ambientTrack: "off",
       setAmbientTrack: (track) => {
@@ -60,10 +52,9 @@ export const useUiStore = create<UiState>()(
       name: "life-hud-ui",
       // Audio never auto-resumes on load (browsers block autoplay + we don't
       // want stale UI implying sound is playing when it isn't), so only
-      // persist Eco Mode, theme and the intro flag across sessions.
+      // persist Eco Mode and the intro flag across sessions.
       partialize: (state) => ({
         ecoMode: state.ecoMode,
-        theme: state.theme,
         introDismissed: state.introDismissed,
       }),
     },

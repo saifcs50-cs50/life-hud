@@ -4,9 +4,9 @@ import { GlassCard } from "../components/GlassCard";
 import { Toggle } from "../components/Toggle";
 import { NumberField } from "../components/NumberField";
 import { BodyPanel } from "../components/BodyPanel";
-import { ChecklistPills } from "../components/ChecklistPills";
 import { BrainDumpBoard } from "../components/BrainDumpBoard";
-import { RaceControl } from "../components/RaceControl";
+import { RaceHero } from "../components/RaceHero";
+import { ScoreRows } from "../components/ScoreRows";
 import { GridWalk } from "../components/GridWalk";
 import { CompanionCard } from "../components/CompanionCard";
 import { TireWearCard } from "../components/TireWearCard";
@@ -29,7 +29,16 @@ const NON_NEGOTIABLE_ITEMS = [
   { key: "readingDone", label: "Reading 20m+" },
   { key: "journaled", label: "Journaled" },
   { key: "ateClean", label: "Ate clean" },
-];
+] as const;
+
+const HOUR_ROWS = [
+  { key: "studyHours", label: "Study" },
+  { key: "youtubeHours", label: "YouTube" },
+  { key: "instagramHours", label: "Instagram" },
+  { key: "webSeriesHours", label: "Web series" },
+] as const;
+
+const ROW = "flex min-h-12 items-center justify-between gap-3 border-b border-carbon-600 text-xl font-medium";
 
 export function Dashboard() {
   const { log, status, update } = useDailyLogStore();
@@ -59,114 +68,94 @@ export function Dashboard() {
     );
   }
 
-  const toggleNonNegotiable = (key: string) => {
-    const field = key as
-      | "workoutDone"
-      | "readingDone"
-      | "journaled"
-      | "ateClean";
-    update({ [field]: !log[field] });
-  };
-
   const field =
     "rounded-xl border border-white/5 bg-white/[0.02] px-4 py-2.5 text-base text-ink-100 md:text-sm";
 
   return (
-    <div className="flex flex-col gap-4">
-      {showIntro && <IntroCard />}
+    <>
+      {tab === "today" && <RaceHero />}
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div
-          role="group"
-          aria-label="Dashboard sections"
-          className="flex gap-1 rounded-xl border border-white/5 bg-white/[0.02] p-1"
-        >
-          {TABS.map((t) => (
+      <div className="wrap flex flex-col gap-8 py-6">
+        {showIntro && <IntroCard />}
+
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div role="group" aria-label="Dashboard sections" className="flex gap-6">
+            {TABS.map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                aria-pressed={tab === t.id}
+                onClick={() => setTab(t.id)}
+                className={clsx(
+                  "min-h-11 border-b-4 text-base font-extrabold",
+                  tab === t.id ? "border-poster text-ink-100" : "border-transparent text-ink-500 hover:text-ink-100",
+                )}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
+          {!showIntro && !isDemoMode() && (
             <button
-              key={t.id}
               type="button"
-              aria-pressed={tab === t.id}
-              onClick={() => setTab(t.id)}
-              className={clsx(
-                "min-h-10 rounded-lg px-4 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-telemetry-400",
-                tab === t.id
-                  ? "bg-telemetry-500/15 text-telemetry-300"
-                  : "text-ink-500 hover:text-ink-100",
-              )}
+              onClick={() => setIntroDismissed(false)}
+              className="min-h-10 text-sm font-medium text-ink-500 underline-offset-4 hover:text-ink-100 hover:underline"
             >
-              {t.label}
+              How does this work?
             </button>
-          ))}
+          )}
         </div>
-        {!showIntro && !isDemoMode() && (
-          <button
-            type="button"
-            onClick={() => setIntroDismissed(false)}
-            className="min-h-10 rounded-lg px-3 text-xs font-medium text-ink-500 underline-offset-4 transition-colors hover:text-ink-100 hover:underline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-telemetry-400"
-          >
-            How does this work?
-          </button>
-        )}
-      </div>
 
       {tab === "today" ? (
         <>
-          <RaceControl />
+          <div className="grid grid-cols-1 items-start gap-x-16 gap-y-8 md:grid-cols-2">
+            <section aria-labelledby="must-dos">
+              <h2 id="must-dos" className="text-lg">Daily must-dos</h2>
+              <p className="mb-2 text-sm text-ink-500">All four keep your streak going.</p>
+              {NON_NEGOTIABLE_ITEMS.map(({ key, label }) => (
+                <button
+                  key={key}
+                  type="button"
+                  aria-pressed={!!log[key]}
+                  onClick={() => update({ [key]: !log[key] })}
+                  className={clsx(ROW, "w-full text-left hover:bg-carbon-800", !log[key] && "text-poster")}
+                >
+                  {label}
+                  <span className="font-extrabold">{log[key] ? "Done" : "Not yet"}</span>
+                </button>
+              ))}
+            </section>
 
-          <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2">
-            <GlassCard className="flex flex-col gap-3 p-6">
-              <h2 className="text-lg font-semibold text-ink-100">
-                Daily must-dos
-              </h2>
-              <p className="text-xs text-ink-500">
-                Finish all four to keep your streak going.
-              </p>
-              <ChecklistPills
-                items={NON_NEGOTIABLE_ITEMS}
-                values={{
-                  workoutDone: !!log.workoutDone,
-                  readingDone: !!log.readingDone,
-                  journaled: !!log.journaled,
-                  ateClean: !!log.ateClean,
-                }}
-                onToggle={toggleNonNegotiable}
-              />
-            </GlassCard>
-
-            <GlassCard className="flex flex-col gap-3 p-6">
-              <h2 className="text-lg font-semibold text-ink-100">
-                Hours today
-              </h2>
-              <div className="grid grid-cols-2 gap-3">
-                <NumberField
-                  label="Study"
-                  suffix="hrs"
-                  value={log.studyHours}
-                  onChange={(v) => update({ studyHours: v })}
-                />
-                <NumberField
-                  label="YouTube"
-                  suffix="hrs"
-                  value={log.youtubeHours}
-                  onChange={(v) => update({ youtubeHours: v })}
-                />
-                <NumberField
-                  label="Instagram"
-                  suffix="hrs"
-                  value={log.instagramHours}
-                  onChange={(v) => update({ instagramHours: v })}
-                />
-                <NumberField
-                  label="Web series"
-                  suffix="hrs"
-                  value={log.webSeriesHours}
-                  onChange={(v) => update({ webSeriesHours: v })}
-                />
-              </div>
-            </GlassCard>
+            <section aria-labelledby="hours">
+              <h2 id="hours" className="text-lg">Hours today</h2>
+              <p className="mb-2 text-sm text-ink-500">Tap a number to change it.</p>
+              {HOUR_ROWS.map(({ key, label }) => (
+                <label key={key} className={ROW}>
+                  {label}
+                  <span className="flex items-baseline gap-1 font-extrabold">
+                    <input
+                      type="number"
+                      inputMode="decimal"
+                      step={0.1}
+                      min={0}
+                      max={24}
+                      value={log[key] ?? ""}
+                      onChange={(e) =>
+                        update({ [key]: e.target.value === "" ? undefined : Number(e.target.value) })
+                      }
+                      placeholder="0"
+                      className="font-tele h-11 w-20 bg-transparent text-right font-extrabold placeholder:text-ink-700"
+                    />
+                    h
+                  </span>
+                </label>
+              ))}
+            </section>
           </div>
 
-          <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
+          <ScoreRows />
+
+          <div className="grid grid-cols-1 items-start gap-x-16 gap-y-8 lg:grid-cols-2">
             <TodaySplitChart />
             <CompanionCard />
           </div>
@@ -224,6 +213,7 @@ export function Dashboard() {
           </p>
         </>
       )}
-    </div>
+      </div>
+    </>
   );
 }

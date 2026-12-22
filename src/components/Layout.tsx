@@ -2,10 +2,8 @@ import { lazy, Suspense, useEffect, useRef } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { Sidebar } from "./Sidebar";
-import { TelemetryBar } from "./TelemetryBar";
 import { ErrorBoundary } from "./ErrorBoundary";
 import { hasWebGL } from "../lib/webgl";
-import { AtmosphereBackground } from "./AtmosphereBackground";
 import { useDailyLogStore } from "../store/dailyLogStore";
 import { useTrophyAutoUnlock } from "../lib/useTrophyAutoUnlock";
 import { useUiStore } from "../store/uiStore";
@@ -18,9 +16,16 @@ const Scene3DRoot = lazy(() =>
 
 const DAY_ROLLOVER_CHECK_MS = 30_000;
 
+const PAGES: Record<string, { title: string; line: string }> = {
+  "/trackers": { title: "Trackers", line: "Everything else you want to count." },
+  "/boss-fights": { title: "Exams", line: "Big tests, and how ready you are." },
+  "/trophy-room": { title: "Trophies", line: "Earned by showing up." },
+  "/qualifying": { title: "Week", line: "What this week has to add up to." },
+  "/reports": { title: "Reports", line: "Your summary, your backup, your reset." },
+};
+
 export function Layout() {
   const hydrate = useDailyLogStore((s) => s.hydrate);
-  const theme = useUiStore((s) => s.theme);
   const ecoMode = useUiStore((s) => s.ecoMode);
   const rootRef = useRef<HTMLDivElement>(null);
   const location = useLocation();
@@ -41,15 +46,12 @@ export function Layout() {
     return () => clearInterval(id);
   }, [hydrate]);
 
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-  }, [theme]);
-
   useTrophyAutoUnlock();
 
+  const page = PAGES[location.pathname];
+
   return (
-    <div ref={rootRef} className="relative min-h-[calc(100dvh-var(--safe-top)-var(--safe-bottom))] bg-carbon-950">
-      <AtmosphereBackground />
+    <div ref={rootRef} className="relative flex min-h-[calc(100dvh-var(--safe-top)-var(--safe-bottom))] flex-col">
       {!ecoMode && hasWebGL && (
         <ErrorBoundary fallback={null}>
           <Suspense fallback={null}>
@@ -57,28 +59,38 @@ export function Layout() {
           </Suspense>
         </ErrorBoundary>
       )}
-      <div className="relative z-10 flex min-h-[calc(100dvh-var(--safe-top)-var(--safe-bottom))] flex-col gap-3 p-3 md:flex-row md:gap-4 md:p-4">
-        <Sidebar />
-        <div className="flex min-w-0 flex-1 flex-col gap-4">
-          <TelemetryBar />
-          {isDemoMode() && <DemoBanner />}
-          <main className="flex-1 overflow-y-auto pb-4">
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={location.pathname}
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-                transition={{ duration: 0.22, ease: "easeOut" }}
-              >
-                <Suspense fallback={<p className="p-6 text-sm text-ink-500">Loading…</p>}>
+      <Sidebar />
+      {isDemoMode() && <DemoBanner />}
+      <main className="flex-1">
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={location.pathname}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.22, ease: "easeOut" }}
+          >
+            {page && (
+              <div className="bg-poster pb-8 text-carbon-950">
+                <div className="wrap">
+                  <h1 className="poster-type pt-4 text-[clamp(4.5rem,17vw,11rem)]">{page.title}</h1>
+                  <p className="mt-3 text-xl font-extrabold md:text-3xl">{page.line}</p>
+                </div>
+              </div>
+            )}
+            <Suspense fallback={<p className="wrap py-8 text-sm text-ink-500">Loading…</p>}>
+              {/* The home page lays out its own orange band and dark sheet. */}
+              {page ? (
+                <div className="wrap py-8">
                   <Outlet />
-                </Suspense>
-              </motion.div>
-            </AnimatePresence>
-          </main>
-        </div>
-      </div>
+                </div>
+              ) : (
+                <Outlet />
+              )}
+            </Suspense>
+          </motion.div>
+        </AnimatePresence>
+      </main>
     </div>
   );
 }

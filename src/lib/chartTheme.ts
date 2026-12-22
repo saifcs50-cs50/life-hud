@@ -1,5 +1,3 @@
-import { useUiStore } from "../store/uiStore";
-
 export interface ChartTheme {
   grid: string;
   axis: string;
@@ -15,38 +13,22 @@ export interface ChartTheme {
   };
 }
 
-const DARK: ChartTheme = {
-  grid: "rgba(255,255,255,0.06)",
-  axis: "#7d869f",
-  tooltipBg: "#10141c",
-  tooltipBorder: "rgba(255,255,255,0.08)",
-  tooltipLabel: "#c2c8da",
+const POSTER: ChartTheme = {
+  grid: "rgba(255,243,234,0.1)",
+  axis: "#a08a7c",
+  tooltipBg: "#21150e",
+  tooltipBorder: "#4a3a30",
+  tooltipLabel: "#e2d1c5",
   accent: {
-    telemetry: "#22d3ee",
-    throttle: "#ff2b4d",
-    amber: "#ffb020",
-    streak: "#34e8a0",
-    ink: "#8b93aa",
-  },
-};
-
-const LIGHT: ChartTheme = {
-  grid: "rgba(15,23,42,0.08)",
-  axis: "#525b6e",
-  tooltipBg: "#ffffff",
-  tooltipBorder: "rgba(15,23,42,0.1)",
-  tooltipLabel: "#363c4c",
-  accent: {
-    telemetry: "#0891b2",
-    throttle: "#dc2626",
-    amber: "#d97706",
-    streak: "#059669",
-    ink: "#5b6478",
+    telemetry: "#ff4b14",
+    throttle: "#fff3ea",
+    amber: "#ffb08f",
+    streak: "#d93a07",
+    ink: "#7d6759",
   },
 };
 
 /** Recharts needs literal color strings (SVG props), so it can't lean on CSS variables like the rest of the app. */
 export function useChartTheme(): ChartTheme {
-  const theme = useUiStore((s) => s.theme);
-  return theme === "light" ? LIGHT : DARK;
+  return POSTER;
 }

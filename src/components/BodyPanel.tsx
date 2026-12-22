@@ -21,7 +21,7 @@ const SKINCARE_PM_ITEMS = [
 ];
 
 const LABEL = "text-xs font-medium tracking-wide text-ink-500 uppercase";
-const SECTION = "flex min-w-0 flex-col gap-3 p-6";
+const SECTION = "flex min-w-0 flex-col gap-3 py-6 lg:px-6 lg:first:pl-0 lg:last:pr-0";
 const HEADING = "text-lg font-semibold text-ink-100";
 
 interface BodyPanelProps {

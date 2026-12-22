@@ -45,7 +45,7 @@ export function GridWalk() {
               "h-5 w-5 rounded-full border transition-all duration-500",
               done
                 ? "border-white/10 bg-white/5"
-                : "glow-throttle border-throttle-500/60 bg-throttle-500",
+                : " border-throttle-500/60 bg-throttle-500",
             )}
           />
         ))}

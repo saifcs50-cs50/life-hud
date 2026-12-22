@@ -3,14 +3,14 @@ import { GlassCard } from "./GlassCard";
 import { Viewport3D } from "./Viewport3D";
 import { MascotFallback } from "./MascotFallback";
 import { useTelemetryEngine } from "../lib/useTelemetryEngine";
-import { useMascotStageColor } from "../three/theme3d";
+import { MASCOT_STAGE_COLOR } from "../three/theme3d";
 
 const Mascot3D = lazy(() => import("../three/Mascot3D").then((m) => ({ default: m.Mascot3D })));
 
 export function CompanionCard() {
   const telemetry = useTelemetryEngine();
   const stage = (telemetry?.mascot.stage.stage ?? 1) as 1 | 2 | 3;
-  const color = useMascotStageColor(stage);
+  const color = MASCOT_STAGE_COLOR[stage];
 
   if (!telemetry) {
     return (

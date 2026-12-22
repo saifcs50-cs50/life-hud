@@ -24,8 +24,8 @@ export function Toggle({ label, checked, onChange }: ToggleProps) {
       >
         <span
           className={clsx(
-            "absolute top-0.5 h-5 w-5 rounded-full bg-white transition-transform",
-            checked ? "translate-x-[22px]" : "translate-x-0.5",
+            "absolute top-0.5 h-5 w-5 rounded-full transition-transform",
+            checked ? "translate-x-[22px] bg-carbon-950" : "translate-x-0.5 bg-ink-100",
           )}
         />
       </span>

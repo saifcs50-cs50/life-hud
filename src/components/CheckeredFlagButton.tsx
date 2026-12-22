@@ -40,7 +40,7 @@ export function CheckeredFlagButton() {
         ref={openerRef}
         type="button"
         onClick={openModal}
-        className="flex shrink-0 items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.02] px-3 py-1.5 text-xs font-medium whitespace-nowrap text-ink-300 transition-colors hover:bg-white/[0.06]"
+        className="flex min-h-9 shrink-0 items-center gap-1.5 border-2 border-carbon-950 px-3 text-sm font-extrabold whitespace-nowrap transition-colors hover:bg-carbon-950 hover:text-poster"
       >
         <Flag className="h-3.5 w-3.5" />
         End Day

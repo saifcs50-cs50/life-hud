@@ -1,32 +1,21 @@
 import { NavLink } from "react-router-dom";
 import { clsx } from "clsx";
-import {
-  LayoutDashboard,
-  ListChecks,
-  Swords,
-  Trophy,
-  Flag,
-  BarChart3,
-  Gauge,
-  Leaf,
-  Sun,
-  Moon,
-  FlaskConical,
-  SlidersHorizontal,
-} from "lucide-react";
+import { Leaf, FlaskConical, SlidersHorizontal } from "lucide-react";
 import { useState } from "react";
 import { useUiStore } from "../store/uiStore";
+import { useDailyLogStore } from "../store/dailyLogStore";
 import { isDemoMode } from "../lib/db";
 import { enterDemo, exitDemo } from "../lib/demo";
 import { AudioControl } from "./AudioControl";
+import { CheckeredFlagButton } from "./CheckeredFlagButton";
 
 const NAV_ITEMS = [
-  { to: "/", label: "Today", icon: LayoutDashboard, end: true },
-  { to: "/trackers", label: "Trackers", icon: ListChecks },
-  { to: "/boss-fights", label: "Exams", icon: Swords },
-  { to: "/trophy-room", label: "Trophies", icon: Trophy },
-  { to: "/qualifying", label: "Weekly targets", icon: Flag },
-  { to: "/reports", label: "Reports", icon: BarChart3 },
+  { to: "/", label: "Today", end: true },
+  { to: "/trackers", label: "Trackers" },
+  { to: "/boss-fights", label: "Exams" },
+  { to: "/trophy-room", label: "Trophies" },
+  { to: "/qualifying", label: "Week" },
+  { to: "/reports", label: "Reports" },
 ];
 
 const ROW =
@@ -36,30 +25,10 @@ const ROW_OFF = "border-white/5 bg-white/[0.02] text-ink-500 hover:bg-white/[0.0
 function Settings() {
   const ecoMode = useUiStore((s) => s.ecoMode);
   const toggleEcoMode = useUiStore((s) => s.toggleEcoMode);
-  const theme = useUiStore((s) => s.theme);
-  const toggleTheme = useUiStore((s) => s.toggleTheme);
   const demo = isDemoMode();
 
   return (
-    <div className="flex flex-col gap-2">
-      <button
-        type="button"
-        onClick={toggleTheme}
-        aria-label={`Theme: ${theme}. Switch to ${theme === "dark" ? "light" : "dark"}`}
-        className={clsx(ROW, ROW_OFF)}
-      >
-        <span className="flex items-center gap-2">
-          {theme === "dark" ? (
-            <Moon className="h-3.5 w-3.5" />
-          ) : (
-            <Sun className="h-3.5 w-3.5 text-amber-400" />
-          )}
-          Theme
-        </span>
-        <span className="font-tele text-[10px] tracking-wide">
-          {theme === "dark" ? "DARK" : "LIGHT"}
-        </span>
-      </button>
+    <div className="grid gap-2 sm:grid-cols-3">
       <AudioControl />
       <button
         type="button"
@@ -105,85 +74,73 @@ function Settings() {
   );
 }
 
-function NavItems({ row }: { row?: boolean }) {
-  return (
-    <>
-      {NAV_ITEMS.map(({ to, label, icon: Icon, end }) => (
-        <NavLink
-          key={to}
-          to={to}
-          end={end}
-          className={({ isActive }) =>
-            clsx(
-              "flex min-h-11 shrink-0 items-center gap-3 rounded-xl px-3 text-sm font-medium transition-all focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-telemetry-400",
-              row ? "whitespace-nowrap" : "active:scale-[0.97]",
-              isActive
-                ? "bg-telemetry-500/10 text-telemetry-300"
-                : "text-ink-500 hover:bg-white/5 hover:text-ink-100",
-            )
-          }
-        >
-          <Icon className="h-4.5 w-4.5" strokeWidth={2} />
-          {label}
-        </NavLink>
-      ))}
-    </>
-  );
-}
+const DAY_FORMAT: Intl.DateTimeFormatOptions = { weekday: "short", month: "short", day: "numeric" };
 
-function Brand() {
-  return (
-    <div className="flex items-center gap-2">
-      <Gauge className="h-6 w-6 text-telemetry-400" strokeWidth={2.25} />
-      <span className="font-tele text-sm font-semibold tracking-[0.2em] text-ink-100">
-        LIFE H.U.D
-      </span>
-    </div>
-  );
-}
-
+/** The orange header on every page: wordmark, pages, the day, settings. */
 export function Sidebar() {
   const [open, setOpen] = useState(false);
+  const status = useDailyLogStore((s) => s.status);
+  const date = useDailyLogStore((s) => s.date);
+  const day = new Date(`${date}T00:00:00`).toLocaleDateString("en-GB", DAY_FORMAT);
 
   return (
     <>
-      <aside className="glass-panel sticky top-4 hidden h-[calc(100dvh-2rem)] w-60 shrink-0 flex-col overflow-y-auto rounded-lg p-4 md:flex">
-        <div className="mb-8 px-2 pt-2">
-          <Brand />
-        </div>
-        <nav aria-label="Main" className="flex flex-1 flex-col gap-1">
-          <NavItems />
-        </nav>
-        <div className="mt-4">
-          <Settings />
-        </div>
-      </aside>
+      <header className="on-poster bg-poster text-carbon-950">
+        <div className="wrap flex flex-wrap items-center justify-between gap-x-8 pt-3 md:pt-4">
+          <span className="text-lg font-black tracking-tight [font-stretch:125%]">LIFE HUD</span>
 
-      <div className="flex flex-col gap-2 md:hidden">
-        <div className="glass-panel flex items-center justify-between rounded-lg px-4 py-2">
-          <Brand />
+          <nav
+            aria-label="Main"
+            className="order-last -mx-1 flex w-full justify-between gap-2 overflow-x-auto px-1 md:order-none md:w-auto md:flex-1 md:justify-end md:gap-5"
+          >
+            {NAV_ITEMS.map(({ to, label, end }) => (
+              <NavLink
+                key={to}
+                to={to}
+                end={end}
+                className={({ isActive }) =>
+                  clsx(
+                    "flex min-h-11 shrink-0 items-center border-b-4 text-sm font-extrabold md:text-base whitespace-nowrap",
+                    isActive ? "border-carbon-950" : "border-transparent opacity-75 hover:opacity-100",
+                  )
+                }
+              >
+                {label}
+              </NavLink>
+            ))}
+          </nav>
+
           <button
             type="button"
             aria-expanded={open}
-            aria-controls="mobile-settings"
+            aria-controls="settings"
+            aria-label="Settings"
             onClick={() => setOpen((v) => !v)}
-            className="flex min-h-11 items-center gap-2 rounded-xl px-3 text-xs font-medium text-ink-300 hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-telemetry-400"
+            className="flex h-11 w-11 items-center justify-center"
           >
-            <SlidersHorizontal className="h-4 w-4" /> Settings
+            <SlidersHorizontal className="h-5 w-5" strokeWidth={2.5} />
           </button>
         </div>
-        {open && (
-          <div id="mobile-settings" className="glass-panel rounded-lg p-3">
-            <Settings />
-          </div>
-        )}
-        <nav
-          aria-label="Main"
-          className="glass-panel scroll-fade flex gap-1 overflow-x-auto rounded-lg p-1.5"
-        >
-          <NavItems row />
-        </nav>
-      </div>
+
+        <div className="wrap flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2 text-sm font-semibold">
+          <p>
+            {day}
+            <span className="mx-2" aria-hidden>
+              /
+            </span>
+            <span role="status">
+              {status === "error" ? "Can't save on this device" : status === "ready" ? "Saved on this device" : "Loading…"}
+            </span>
+          </p>
+          <CheckeredFlagButton />
+        </div>
+      </header>
+
+      {open && (
+        <div id="settings" className="wrap py-4">
+          <Settings />
+        </div>
+      )}
     </>
   );
 }
