@@ -108,11 +108,11 @@
     color: var(--color-ink-100);
     font-family: var(--font-display);
     -webkit-font-smoothing: antialiased;
-    min-height: 100vh;
+    min-height: 100dvh;
   }
 
   #root {
-    min-height: 100vh;
+    min-height: calc(100dvh - var(--safe-top) - var(--safe-bottom));
   }
 
   ::selection {

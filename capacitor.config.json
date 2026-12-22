@@ -1,0 +1,10 @@
+{
+  "appId": "io.github.saifcs50cs50.lifehud",
+  "appName": "Life HUD",
+  "webDir": "dist",
+  "plugins": {
+    "SystemBars": {
+      "style": "DARK"
+    }
+  }
+}

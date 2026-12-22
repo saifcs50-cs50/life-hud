@@ -2,11 +2,12 @@
 
 Nothing in this repository is copied from another project's assets. The icons, 3D scenes and ambient sounds are
 generated in code (lucide icons, three.js primitives, Web Audio oscillators). The favicon is a small SVG drawn for
-this project.
+this project, and the app icons are made from it by `scripts/make-icons.mjs`.
 
 ## Fonts
 
-Loaded at runtime from Google Fonts by `index.html`; the font files are not stored in this repository.
+Bundled into the build from the `@fontsource` npm packages, so the app works offline; the font files are not stored in
+this repository.
 
 - [Rajdhani](https://fonts.google.com/specimen/Rajdhani), SIL Open Font License 1.1
 - [JetBrains Mono](https://www.jetbrains.com/lp/mono/), SIL Open Font License 1.1

@@ -13,13 +13,13 @@ import db from "../lib/db";
 import { formatDay } from "../lib/history";
 import { useTelemetryEngine } from "../lib/useTelemetryEngine";
 import {
-  downloadJSON,
   exportAllData,
   importAllData,
   isValidExportBundle,
   resetAllData,
   type ExportBundle,
 } from "../lib/dataTransfer";
+import { saveFile } from "../lib/backup";
 
 export function Reports() {
   const telemetry = useTelemetryEngine();
@@ -28,14 +28,21 @@ export function Reports() {
   const [pendingBundle, setPendingBundle] = useState<ExportBundle | null>(null);
   const [importError, setImportError] = useState<string | null>(null);
   const [importDone, setImportDone] = useState(false);
+  const [exportStatus, setExportStatus] = useState("");
   const [copyState, setCopyState] = useState(false);
   const [copyError, setCopyError] = useState<string | null>(null);
   const [confirmingReset, setConfirmingReset] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleExport = async () => {
-    const bundle = await exportAllData();
-    downloadJSON(bundle, `life-hud-backup-${bundle.exportedAt.slice(0, 10)}.json`);
+    setExportStatus("");
+    try {
+      const bundle = await exportAllData();
+      const name = `life-hud-backup-${bundle.exportedAt.slice(0, 10)}.json`;
+      setExportStatus(await saveFile(name, JSON.stringify(bundle, null, 2)));
+    } catch (error) {
+      setExportStatus(`Export failed: ${error instanceof Error ? error.message : String(error)}`);
+    }
   };
 
   const handleFileSelected = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -143,6 +150,8 @@ export function Reports() {
             onChange={handleFileSelected}
           />
         </div>
+
+        <p role="status" className="break-all text-xs text-ink-500 empty:hidden">{exportStatus}</p>
 
         {importError && (
           <div role="alert" className="flex items-center gap-2 rounded-xl border border-throttle-500/30 bg-throttle-500/10 px-4 py-2.5 text-xs text-throttle-300">

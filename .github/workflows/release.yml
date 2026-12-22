@@ -1,0 +1,115 @@
+# Copy to .github/workflows/release.yml.
+# Run by hand (Actions tab) to build and smoke-test. Push a tag like v1.0.0 to also publish a draft release.
+name: apps
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+jobs:
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-22.04, label: linux, bundles: 'deb,appimage' } # old Ubuntu so it runs on more systems
+          - { os: windows-latest, label: windows, bundles: 'nsis' }
+          - { os: macos-latest, label: mac-apple-silicon, bundles: 'app,dmg' }
+          - { os: macos-15-intel, label: mac-intel, bundles: 'app,dmg' }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: swatinem/rust-cache@v2
+        with: { workspaces: src-tauri }
+      - if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf xvfb imagemagick
+      - run: npm ci
+      - run: npm test
+      - run: npm run tauri build -- --bundles ${{ matrix.bundles }}
+        env:
+          APPLE_SIGNING_IDENTITY: '-' # ad-hoc signature: no paid account. macOS still warns on first open.
+
+      # Smoke test: the built program must start and still be running 20 seconds later.
+      - name: Start it (Linux, virtual screen)
+        if: runner.os == 'Linux'
+        env:
+          # GitHub's machine has no real desktop: the desktop "portal" service fails to start there and the app
+          # waits 25 seconds on it before drawing. With no message bus it draws at once.
+          DBUS_SESSION_BUS_ADDRESS: 'disabled:'
+        run: |
+          xvfb-run -a -s "-screen 0 1280x800x24" bash -c '
+            src-tauri/target/release/app > app.log 2>&1 & pid=$!
+            sleep 20
+            import -window root smoke-${{ matrix.label }}.png
+            kill -0 $pid || { cat app.log; exit 1; }
+            kill $pid
+            [ "$(identify -format %k smoke-${{ matrix.label }}.png)" -gt 10 ] || { echo "blank screen"; cat app.log; exit 1; }'
+      - name: Start it (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $app = Start-Process src-tauri/target/release/app.exe -PassThru
+          Start-Sleep 20
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $size = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $shot = New-Object System.Drawing.Bitmap $size.Width, $size.Height
+          [System.Drawing.Graphics]::FromImage($shot).CopyFromScreen(0, 0, 0, 0, $shot.Size)
+          $shot.Save('smoke-windows.png')
+          if ($app.HasExited) { throw "the app closed with code $($app.ExitCode)" }
+          Stop-Process $app
+      - name: Start it (Mac)
+        if: runner.os == 'macOS'
+        run: |
+          src-tauri/target/release/app > app.log 2>&1 & pid=$!
+          sleep 20
+          kill -0 $pid || { cat app.log; exit 1; }
+          kill $pid
+
+      - name: Collect files and checksums
+        shell: bash
+        run: |
+          mkdir out
+          find src-tauri/target/release/bundle -type f \( -name '*.deb' -o -name '*.AppImage' -o -name '*.exe' -o -name '*.dmg' \) ! -name 'linuxdeploy*' -exec cp {} out/ \;
+          cp smoke-*.png out/ 2>/dev/null || true
+          cd out
+          for f in *; do
+            case "$f" in *.png|SHA256*) continue ;; esac
+            if command -v sha256sum >/dev/null; then sha256sum "$f"; else shasum -a 256 "$f"; fi
+          done > SHA256-${{ matrix.label }}.txt
+      - uses: actions/upload-artifact@v7
+        with: { name: '${{ matrix.label }}', path: out/, if-no-files-found: error }
+
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: 21 }
+      - run: npm ci
+      - run: npm run build:app && npx cap sync android
+      # A debug APK installs by hand. A release one needs the app's own signing key: add that per project, as a secret.
+      - run: cd android && ./gradlew assembleDebug
+      - run: cp android/app/build/outputs/apk/debug/app-debug.apk app-debug.apk
+      - uses: actions/upload-artifact@v7
+        with: { name: android, path: app-debug.apk }
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [desktop, android]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with: { path: all, merge-multiple: true }
+      - run: cd all && rm -f smoke-*.png && gh release create "$GITHUB_REF_NAME" * --draft --title "$GITHUB_REF_NAME" --notes "Unsigned builds. Check the SHA256 files." --repo "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ github.token }}

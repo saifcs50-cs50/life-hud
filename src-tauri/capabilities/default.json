@@ -1,0 +1,6 @@
+{
+  "identifier": "default",
+  "description": "Only what export needs. The save dialog grants access to the one file the user picks.",
+  "windows": ["main"],
+  "permissions": ["core:default", "dialog:allow-save", "fs:allow-write-text-file"]
+}

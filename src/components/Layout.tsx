@@ -48,7 +48,7 @@ export function Layout() {
   useTrophyAutoUnlock();
 
   return (
-    <div ref={rootRef} className="relative min-h-screen bg-carbon-950">
+    <div ref={rootRef} className="relative min-h-[calc(100dvh-var(--safe-top)-var(--safe-bottom))] bg-carbon-950">
       <AtmosphereBackground />
       {!ecoMode && hasWebGL && (
         <ErrorBoundary fallback={null}>
@@ -57,7 +57,7 @@ export function Layout() {
           </Suspense>
         </ErrorBoundary>
       )}
-      <div className="relative z-10 flex min-h-screen flex-col gap-3 p-3 md:flex-row md:gap-4 md:p-4">
+      <div className="relative z-10 flex min-h-[calc(100dvh-var(--safe-top)-var(--safe-bottom))] flex-col gap-3 p-3 md:flex-row md:gap-4 md:p-4">
         <Sidebar />
         <div className="flex min-w-0 flex-1 flex-col gap-4">
           <TelemetryBar />
