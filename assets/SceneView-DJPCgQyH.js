@@ -1,0 +1,1 @@
+import{n as e,s as t,t as n}from"./jsx-runtime-B5yqYJvp.js";import{t as r}from"./View-CtjeFjE8.js";var i=t(e(),1),a=n();function o({children:e,className:t}){return(0,a.jsx)(r,{className:t,children:(0,a.jsx)(i.Suspense,{fallback:null,children:e})})}export{o as default};
