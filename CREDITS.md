@@ -9,8 +9,7 @@ this project, and the app icons are made from it by `scripts/make-icons.mjs`.
 Bundled into the build from the `@fontsource` npm packages, so the app works offline; the font files are not stored in
 this repository.
 
-- [Rajdhani](https://fonts.google.com/specimen/Rajdhani), SIL Open Font License 1.1
-- [JetBrains Mono](https://www.jetbrains.com/lp/mono/), SIL Open Font License 1.1
+- [Archivo](https://github.com/Omnibus-Type/Archivo), SIL Open Font License 1.1
 
 ## Libraries
 

@@ -32,11 +32,11 @@ is a 3D tyre that wears with study and late-night hours; each break you record r
 - Exams: give a subject, a date and the hours needed, then log hours to drain its health bar.
 - Trophies: seven unlock by themselves (first combo, 3-day streak, slipstream, 100 XP, companion stages 2 and 3,
   first exam finished).
-- Weekly targets: set weekly hour targets and tick them off. On Saturday and Sunday it shows next week.
+- Week: set weekly hour targets and tick them off. On Saturday and Sunday it shows next week.
 - Reports: export or import everything as a JSON backup, copy a plain-text summary, or wipe all data.
 
-There are dark and light themes, a Low power switch that swaps the 3D cards for flat ones, and two ambient sounds (garage
-hum, rain) synthesised with the Web Audio API, so the repo has no audio files.
+The settings button has a Low power switch that swaps the 3D pieces for flat ones, demo data, and two ambient sounds
+(garage hum, rain) synthesised with the Web Audio API, so the repo has no audio files.
 
 ## How XP works
 
@@ -63,21 +63,25 @@ Then open the address Vite prints (usually http://localhost:5173). Other scripts
 npm run build     # type-check and build into dist/
 npm run preview   # serve the built app
 npm run lint      # Oxlint
+npm test          # Vitest
 ```
 
 The live demo is the same build with GitHub Pages' sub-path: `npx vite build --base=/life-hud/` plus a copy of `index.html` as `404.html` so page links work.
 
 ## Your data
 
-Everything is stored in your browser's IndexedDB (database `life-hud`) and `localStorage` (theme, Low power and two on/off flags for the intro and demo).
+Everything is stored in your browser's IndexedDB (database `life-hud`) and `localStorage` (Low power and two on/off flags for the intro and demo).
 Clearing site data deletes it and nothing syncs between browsers or devices, so use Reports > Export Backup now and
 then. Importing a backup replaces all current data.
 
-The only outside request the page makes is for two fonts from Google Fonts (see [CREDITS.md](CREDITS.md)).
+The font is bundled with the app, so the page asks no other site for anything, and it opens offline once loaded.
+Your browser can also install it as an app.
 
 ## Known gaps
 
-- There are no automated tests.
+- Only a few automated tests, for the install and offline setup.
+- The repo has desktop (Tauri) and Android (Capacitor) wrappers. No downloads are published yet, and they haven't
+  been tried on a device since the current design.
 - The habit lists (skincare steps, must-dos, the tracked apps) are hard-coded in the source and can't be
   changed in the app. The Trackers page covers extra activities.
 - The first load is about 270 kB of gzipped JavaScript. The 3D code (about 230 kB more) and the other pages load
